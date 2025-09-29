@@ -24,6 +24,19 @@
         z-index: 1050;
       }
       #preloader.hidden { display: none; }
+       .logo-img {
+    width: 70px;
+    height: 70px;
+    object-fit: contain;
+  }
+
+  /* Mobile adjustments */
+  @media (max-width: 768px) {
+    .logo-img {
+      width: 45px;
+      height: 45px;
+    }
+  }
     </style>
   </head>
   <body>
@@ -37,9 +50,8 @@
     <div class="container d-flex align-items-center">
 
       <a href="" class="logo d-flex me-auto">
-        <img src="./images/jacelogoclean.png" class="d-none d-md-block" width="70" height="70" alt="JaceTrack">
-        <img src="./images/jacelogoclean.png" class="d-block d-md-none" width="45" height="45" alt="JaceTrack">
-      </a>
+  <img src="./images/jacelogoclean.png" alt="JaceTrack" class="logo-img">
+</a>
 
       <ul class="nav-list d-flex mx-auto">
         <span class="close d-lg-none"><i class="bx bx-x"></i></span>
@@ -298,3 +310,4 @@ document.addEventListener("DOMContentLoaded", () => {
 
 </body>
 </html>
+
