@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JaceTrack - Login & Signup</title>
+  <link rel="shortcut icon" href="./images/jacelogoclean.png" type="image/png">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+<link rel="stylesheet" href="./css/style_login.css" />
+  <!-- Google Login -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jwt-decode/build/jwt-decode.min.js"></script>
+
+  <!-- Facebook SDK -->
+  <script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js"></script>
+
+</head>
+<body>
+
+<div class="auth-card">
+  <img src="./images/jacelogoclean.png" width="70" class="logo" alt="JaceTrack">
+
+  <!-- Tabs -->
+  <ul class="nav nav-tabs justify-content-center mb-4" id="authTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" id="login-tab" data-bs-toggle="tab" data-bs-target="#login" type="button" role="tab">Login</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="signup-tab" data-bs-toggle="tab" data-bs-target="#signup" type="button" role="tab">Signup</button>
+    </li>
+  </ul>
+
+  <!-- Tab Content -->
+  <div class="tab-content">
+    <!-- Login Form -->
+    <div class="tab-pane fade show active" id="login" role="tabpanel">
+      <h4 class="text-center mb-3">Log In</h4>
+      <form onsubmit="return handleLogin(event)">
+
+        <div class="mb-3">
+          <label class="form-label">Phone Number</label>
+         <input type="text" 
+       id="loginPhone"
+       class="form-control" 
+       placeholder="09xxxxxxxxx" 
+       maxlength="11" 
+       pattern="^09[0-9]{9}$" 
+       oninput="this.value=this.value.replace(/[^0-9]/g,'')" 
+       required>
+
+
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-control" placeholder="Enter password" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Login as</label>
+          <select id="loginRole" class="form-select" required>
+  <option value="user">Customer</option>
+  <option value="rider">Rider</option>
+  <option value="admin">Admin</option>
+</select>
+
+        </div>
+        <div class="d-flex justify-content-between mb-3">
+          <a href="#">Forgot password?</a>
+        </div>
+        <button type="submit" class="btn btn-jace w-100">Log In</button>
+
+        <div class="text-center my-3">OR</div>
+        <!-- Facebook -->
+        <button type="button" class="btn btn-outline-primary w-100 mb-2" onclick="loginWithFacebook()">
+          <i class="bx bxl-facebook"></i> Continue with Facebook
+        </button>
+        <!-- Google -->
+        <button type="button" class="btn btn-outline-danger w-100" id="googleBtn">
+          <i class="bx bxl-google"></i> Continue with Google
+        </button>
+      </form>
+    </div>
+
+    <!-- Signup Form -->
+    <div class="tab-pane fade" id="signup" role="tabpanel">
+      <h4 class="text-center mb-3">Create Account</h4>
+      <form onsubmit="return handleSignup(event)">
+        <div class="mb-3">
+          <label class="form-label">Phone Number</label>
+          <input type="text" 
+       id="signupPhone"
+       class="form-control" 
+       placeholder="09xxxxxxxxx" 
+       maxlength="11" 
+       pattern="^09[0-9]{9}$" 
+       oninput="this.value=this.value.replace(/[^0-9]/g,'')" 
+       required>
+
+
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Full Name</label>
+          <input type="text" class="form-control" placeholder="Enter full name" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-control" placeholder="Minimum 6 characters" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Register as</label>
+          <select id="signupRole" class="form-select" required>
+  <option value="user">Customer</option>
+  <option value="rider">Rider</option>
+</select>
+        </div>
+        <div class="form-check mb-3">
+          <input type="checkbox" class="form-check-input" id="terms" required>
+          <label class="form-check-label" for="terms">
+            I agree to the <a href="#">Terms & Conditions</a> and <a href="#">Privacy Policy</a>.
+          </label>
+        </div>
+        <button type="submit" class="btn btn-jace w-100">Sign Up</button>
+
+        <div class="text-center my-3">OR</div>
+        <!-- Facebook -->
+        <button type="button" class="btn btn-outline-primary w-100 mb-2" onclick="loginWithFacebook()">
+          <i class="bx bxl-facebook"></i> Continue with Facebook
+        </button>
+        <!-- Google -->
+        <button type="button" class="btn btn-outline-danger w-100" id="googleBtn2">
+          <i class="bx bxl-google"></i> Continue with Google
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden Google Config -->
+<div id="g_id_onload"
+     data-client_id="310315399005-50lb80mq47mlvilmrjre6stiad98jfsi.apps.googleusercontent.com"
+     data-callback="handleGoogleResponse">
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+function handleLogin(e) {
+  e.preventDefault();
+
+  const role = document.getElementById("loginRole").value;
+  const phone = document.getElementById("loginPhone").value;
+
+  if (phone.startsWith("09") && phone.length === 11) {
+    // Save login info in localStorage
+    localStorage.setItem("loggedIn", "true");
+    localStorage.setItem("role", role);
+
+    // Redirect based on role
+    if (role === "user") {
+      window.location.href = "dashboard.html";
+    } else if (role === "rider") {
+      window.location.href = "rider_dashboard.html";
+    } else if (role === "admin") {
+      window.location.href = "admin_dashboard.html";
+    }
+  } else {
+    alert("Invalid phone number!");
+  }
+}
+function handleSignup(e) {
+  e.preventDefault();
+
+  const role = document.getElementById("signupRole").value;
+  const phone = document.getElementById("signupPhone").value;
+
+  if (phone.startsWith("09") && phone.length === 11) {
+    localStorage.setItem("loggedIn", "true");
+    localStorage.setItem("role", role);
+
+    // Redirect based on role
+    if (role === "user") {
+      window.location.href = "dashboard.html";
+    } else if (role === "rider") {
+      window.location.href = "rider_dashboard.html";
+    } else if (role === "admin") {
+      // usually you won't let signup as admin, but if needed:
+      window.location.href = "admin_dashboard.html";
+    }
+  } else {
+    alert("Invalid phone number!");
+  }
+}
+
+</script>
+
+</body>
+</html>
